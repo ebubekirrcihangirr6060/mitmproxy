@@ -199,6 +199,24 @@ async def test_warn_no_nextlayer(caplog):
         assert "Warning: Running proxyserver without nextlayer addon!" in caplog.text
 
 
+@pytest.mark.parametrize("transport_protocol", ["tcp", "udp"])
+async def test_self_connect_both_protocols(transport_protocol):
+    mode = "dns@127.0.0.1:0"
+    ps = Proxyserver()
+    with taddons.context(ps) as tctx:
+        tctx.configure(ps, mode=[mode])
+        assert await ps.setup_servers()
+        ps.running()
+        server = tserver_conn()
+        server.transport_protocol = transport_protocol
+        server.address = ("localhost", ps.servers[mode].listen_addrs[0][1])
+        ps.server_connect(server_hooks.ServerConnectionHookData(server, tclient_conn()))
+        assert "Request destination unknown" in (server.error or "")
+        tctx.configure(ps, server=False)
+        assert await ps.setup_servers()
+        await _wait_for_connection_closes(ps)
+
+
 async def test_self_connect():
     server = tserver_conn()
     client = tclient_conn()

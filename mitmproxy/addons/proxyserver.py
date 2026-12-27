@@ -386,7 +386,8 @@ class Proxyserver(ServerManager):
                 self_connect = (
                     connect_port == listen_port
                     and connect_host in ("localhost", "127.0.0.1", "::1", listen_host)
-                    and server.mode.transport_protocol == data.server.transport_protocol
+                    and server.mode.transport_protocol
+                    in ("both", data.server.transport_protocol)
                 )
                 if self_connect:
                     data.server.error = (
