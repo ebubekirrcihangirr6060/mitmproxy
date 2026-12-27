@@ -63,6 +63,8 @@ class ModifyBody:
         self.run(flow)
 
     def run(self, flow):
+        if (flow.response or flow.request).raw_content is None:
+            return  # streamed body
         for spec in self.replacements:
             if spec.matches(flow):
                 try:

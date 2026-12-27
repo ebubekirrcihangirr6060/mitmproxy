@@ -42,6 +42,20 @@ class TestModifyBody:
             mb.response(f)
             assert f.response.content == b"bar"
 
+    def test_streamed(self):
+        mb = modifybody.ModifyBody()
+        with taddons.context(mb) as tctx:
+            tctx.configure(mb, modify_body=["/foo/bar"])
+            f = tflow.tflow()
+            f.request.raw_content = None
+            mb.request(f)
+            assert f.request.raw_content is None
+
+            f = tflow.tflow(resp=True)
+            f.response.raw_content = None
+            mb.response(f)
+            assert f.response.raw_content is None
+
     @pytest.mark.parametrize("take", [True, False])
     def test_taken(self, take):
         mb = modifybody.ModifyBody()
